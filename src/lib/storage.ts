@@ -1,7 +1,8 @@
-import type { DemoState, LeadStatus } from '../types'
-import { FEATURED_ACCOUNT, LEAD_BY_ID, pickDailyLeads } from '../data/leads'
+import type { DemoState, LeadStatus, ThemeMode } from '../types'
+import { pickDailyLeads } from '../data/leads'
 
-export const STORAGE_KEY = 'bmc-sales-tool-demo-v2'
+export const STORAGE_KEY = 'bmc-sales-tool-demo-v3'
+export const THEME_KEY = 'bmc-sales-tool-theme'
 
 export function createInitialState(): DemoState {
   const today = pickDailyLeads(0)
@@ -18,7 +19,7 @@ export function createInitialState(): DemoState {
     leadStatus,
     leadNotes: {},
     briefNotes: {},
-    selectedBriefCompany: 'Lakeshore Financial Group',
+    selectedBriefCompany: 'Bank of America',
     customBriefs: {},
     reviewedSignalIds: [],
     followUpNotes: '',
@@ -29,6 +30,7 @@ export function createInitialState(): DemoState {
     renewalNextActions: {},
     emailDrafts: {},
     accountFilter: 'All Accounts',
+    verticalFilter: 'All Verticals',
   }
 }
 
@@ -38,21 +40,9 @@ export function loadState(): DemoState {
     const raw = localStorage.getItem(STORAGE_KEY)
     if (!raw) return fallback
     const parsed = JSON.parse(raw) as Partial<DemoState>
-    const storedIds =
-      parsed.todayLeadIds && parsed.todayLeadIds.length > 0
-        ? parsed.todayLeadIds
-        : fallback.todayLeadIds
-    const hasFeaturedAccount = storedIds.some(
-      (id) => LEAD_BY_ID[id]?.company === FEATURED_ACCOUNT,
-    )
-    const todayLeadIds = hasFeaturedAccount
-      ? storedIds
-      : pickDailyLeads(parsed.generationIndex ?? 0).map((lead) => lead.id)
-
     return {
       ...fallback,
       ...parsed,
-      todayLeadIds,
       leadStatus: { ...fallback.leadStatus, ...parsed.leadStatus },
       leadNotes: { ...fallback.leadNotes, ...parsed.leadNotes },
       briefNotes: { ...fallback.briefNotes, ...parsed.briefNotes },
@@ -64,10 +54,15 @@ export function loadState(): DemoState {
         ...parsed.renewalNextActions,
       },
       emailDrafts: { ...fallback.emailDrafts, ...parsed.emailDrafts },
+      todayLeadIds:
+        parsed.todayLeadIds && parsed.todayLeadIds.length > 0
+          ? parsed.todayLeadIds
+          : fallback.todayLeadIds,
       extraLeadIds: parsed.extraLeadIds ?? [],
       reviewedSignalIds: parsed.reviewedSignalIds ?? [],
       customRfpAnswers: parsed.customRfpAnswers ?? [],
       accountFilter: parsed.accountFilter || fallback.accountFilter,
+      verticalFilter: parsed.verticalFilter || fallback.verticalFilter,
     }
   } catch {
     return fallback
@@ -76,4 +71,21 @@ export function loadState(): DemoState {
 
 export function saveState(state: DemoState): void {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state))
+}
+
+export function readStoredTheme(): ThemeMode | null {
+  const saved = localStorage.getItem(THEME_KEY)
+  return saved === 'light' || saved === 'dark' ? saved : null
+}
+
+export function resolveInitialTheme(): ThemeMode {
+  const saved = readStoredTheme()
+  if (saved) return saved
+  if (window.matchMedia('(prefers-color-scheme: dark)').matches) return 'dark'
+  return 'light'
+}
+
+export function applyTheme(theme: ThemeMode): void {
+  document.documentElement.setAttribute('data-theme', theme)
+  localStorage.setItem(THEME_KEY, theme)
 }

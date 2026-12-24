@@ -1,13 +1,21 @@
 import { useMemo, useState } from 'react'
-import { FEATURED_ACCOUNT, LEAD_BY_ID, LEAD_POOL } from '../data/leads'
+import {
+  FEATURED_ACCOUNT,
+  LEAD_BY_ID,
+  LEAD_POOL,
+  VERTICAL_MARKETS,
+  leadsForAccount,
+  leadsForVertical,
+} from '../data/leads'
 import { linkedInSearchUrl, productClass, telHref } from '../lib/helpers'
-import type { Lead, LeadStatus, ProductFit } from '../types'
+import type { Lead, LeadStatus, ProductFit, VerticalMarket } from '../types'
 import { CopyButton } from './CopyButton'
 
 const STATUSES: LeadStatus[] = ['New', 'Contacted', 'Meeting Set', 'Skipped']
 const PRODUCT_FILTERS: Array<'All' | ProductFit> = ['All', 'Control-M', 'BMC AMI']
 const STATUS_FILTERS: Array<'All' | LeadStatus> = ['All', ...STATUSES]
 const ALL_ACCOUNTS = 'All Accounts'
+const ALL_VERTICALS = 'All Verticals'
 
 interface DailyLeadsProps {
   todayLeadIds: string[]
@@ -15,7 +23,9 @@ interface DailyLeadsProps {
   leadStatus: Record<string, LeadStatus>
   leadNotes: Record<string, string>
   accountFilter: string
+  verticalFilter: string
   onAccountFilterChange: (account: string) => void
+  onVerticalFilterChange: (vertical: string) => void
   onGenerate: () => void
   onStatusChange: (leadId: string, status: LeadStatus) => void
   onNoteChange: (leadId: string, note: string) => void
@@ -28,7 +38,9 @@ export function DailyLeads({
   leadStatus,
   leadNotes,
   accountFilter,
+  verticalFilter,
   onAccountFilterChange,
+  onVerticalFilterChange,
   onGenerate,
   onStatusChange,
   onNoteChange,
@@ -49,10 +61,18 @@ export function DailyLeads({
     .map((id) => LEAD_BY_ID[id])
     .filter((lead): lead is Lead => Boolean(lead))
 
+  const verticalScope = useMemo(() => {
+    if (verticalFilter === ALL_VERTICALS) return dailyLeads
+    return leadsForVertical(verticalFilter as VerticalMarket)
+  }, [verticalFilter, dailyLeads])
+
   const accountLeads = useMemo(() => {
-    if (accountFilter === ALL_ACCOUNTS) return dailyLeads
-    return dailyLeads.filter((lead) => lead.company === accountFilter)
-  }, [accountFilter, dailyLeads])
+    if (accountFilter === ALL_ACCOUNTS) return verticalScope
+    const fromScope = verticalScope.filter((lead) => lead.company === accountFilter)
+    if (fromScope.length > 0) return fromScope
+    if (verticalFilter === ALL_VERTICALS) return leadsForAccount(accountFilter)
+    return fromScope
+  }, [accountFilter, verticalFilter, verticalScope])
 
   const filtered = accountLeads.filter((lead) => {
     const status = leadStatus[lead.id] ?? 'New'
@@ -61,25 +81,52 @@ export function DailyLeads({
     return productOk && statusOk
   })
 
+  const verticalTabs = useMemo(() => {
+    return [
+      { name: ALL_VERTICALS, count: dailyLeads.length },
+      ...VERTICAL_MARKETS.map((vertical) => ({
+        name: vertical,
+        count: leadsForVertical(vertical).length,
+      })),
+    ]
+  }, [dailyLeads.length])
+
   const accountTabs = useMemo(() => {
+    const source =
+      verticalFilter === ALL_VERTICALS
+        ? dailyLeads
+        : leadsForVertical(verticalFilter as VerticalMarket)
     const counts = new Map<string, number>()
-    for (const lead of dailyLeads) {
+    for (const lead of source) {
       counts.set(lead.company, (counts.get(lead.company) ?? 0) + 1)
     }
-    if (!counts.has(FEATURED_ACCOUNT)) {
-      counts.set(FEATURED_ACCOUNT, 0)
+    if (
+      verticalFilter === ALL_VERTICALS ||
+      verticalFilter === 'Banks'
+    ) {
+      if (!counts.has(FEATURED_ACCOUNT)) {
+        counts.set(FEATURED_ACCOUNT, leadsForAccount(FEATURED_ACCOUNT).length)
+      }
     }
 
     const others = Array.from(counts.keys())
       .filter((company) => company !== FEATURED_ACCOUNT)
       .sort((a, b) => a.localeCompare(b))
 
+    const featured =
+      counts.has(FEATURED_ACCOUNT)
+        ? [{ name: FEATURED_ACCOUNT, count: counts.get(FEATURED_ACCOUNT) ?? 0 }]
+        : []
+
     return [
-      { name: ALL_ACCOUNTS, count: dailyLeads.length },
-      { name: FEATURED_ACCOUNT, count: counts.get(FEATURED_ACCOUNT) ?? 0 },
+      {
+        name: ALL_ACCOUNTS,
+        count: source.length,
+      },
+      ...featured,
       ...others.map((name) => ({ name, count: counts.get(name) ?? 0 })),
     ]
-  }, [dailyLeads])
+  }, [dailyLeads, verticalFilter])
 
   const contactedCount = dailyLeads.filter((lead) => {
     const status = leadStatus[lead.id] ?? 'New'
@@ -97,8 +144,9 @@ export function DailyLeads({
           <h1>Daily 10 Leads</h1>
           <p className="lede">
             Generate a fresh batch of 10 sample enterprise prospects from a pool of{' '}
-            {LEAD_POOL.length} Control-M and BMC AMI contacts. Filter by account,
-            product fit, and status. All names and figures are sample data.
+            {LEAD_POOL.length} Control-M and BMC AMI contacts. Filter by vertical
+            market, account, product fit, and status. All names and figures are
+            sample data.
           </p>
         </div>
         <button type="button" className="btn btn-primary" onClick={onGenerate}>
@@ -115,6 +163,29 @@ export function DailyLeads({
         </div>
         <div className="progress-track" aria-hidden="true">
           <div className="progress-fill" style={{ width: `${progress}%` }} />
+        </div>
+      </div>
+
+      <div className="vertical-bar" role="tablist" aria-label="Filter by vertical market">
+        <p className="account-rail-label">Vertical market</p>
+        <div className="vertical-tabs">
+          {verticalTabs.map((vertical) => (
+            <button
+              key={vertical.name}
+              type="button"
+              role="tab"
+              aria-selected={verticalFilter === vertical.name}
+              className={
+                verticalFilter === vertical.name
+                  ? 'vertical-tab is-active'
+                  : 'vertical-tab'
+              }
+              onClick={() => onVerticalFilterChange(vertical.name)}
+            >
+              <span>{vertical.name}</span>
+              <span className="account-count">{vertical.count}</span>
+            </button>
+          ))}
         </div>
       </div>
 
@@ -176,6 +247,7 @@ export function DailyLeads({
         <div className="leads-results">
           <p className="tiny account-results-label">
             Showing {filtered.length} sample lead{filtered.length === 1 ? '' : 's'}
+            {verticalFilter === ALL_VERTICALS ? '' : ` in ${verticalFilter}`}
             {accountFilter === ALL_ACCOUNTS ? '' : ` at ${accountFilter}`}
           </p>
           <div className="card-grid">
@@ -189,7 +261,9 @@ export function DailyLeads({
                       <p className="muted">
                         {lead.title} · {lead.company}
                       </p>
-                      <p className="tiny">{lead.industry} · Sample contact</p>
+                      <p className="tiny">
+                        {lead.vertical} · Sample contact
+                      </p>
                     </div>
                     <span className={productClass(lead.productFit)}>{lead.productFit}</span>
                   </div>
