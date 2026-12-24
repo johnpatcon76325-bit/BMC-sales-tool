@@ -6,7 +6,7 @@ All companies, contacts, phone numbers, ARR figures, news items, and outreach dr
 
 ## What you can click through
 
-1. **Daily 10 Leads**: generate a fresh batch of 10 prospects from a pool of 28 sample enterprise accounts, filter by product fit and status, update lead status, keep notes, and use LinkedIn, Call, and Email actions.
+1. **Daily 10 Leads**: generate a fresh batch of 10 prospects from a pool of 32 sample enterprise contacts, filter by account (including Bank of America), product fit, and status, update lead status, keep notes, and use LinkedIn, Call, and Email actions.
 2. **60-Second Briefs**: pick a watched account or generate a structured brief for any company name, then edit and copy rep notes.
 3. **Buying Signals**: filter sample triggers, mark them reviewed, add the related lead to today, or draft outreach.
 4. **Call-to-Follow-Up**: load sample discovery notes and generate an SE handoff, executive email, and mutual action plan checklist.

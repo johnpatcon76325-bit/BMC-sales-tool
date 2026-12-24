@@ -115,4 +115,5 @@ export interface DemoState {
   renewalChecks: Record<string, Partial<Record<ChecklistKey, boolean>>>
   renewalNextActions: Record<string, string>
   emailDrafts: Record<string, string>
+  accountFilter: string
 }
