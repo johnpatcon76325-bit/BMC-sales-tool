@@ -288,6 +288,87 @@ textarea {
   resize: vertical;
 }
 
+.leads-toolbar {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: flex-end;
+}
+
+.leads-workspace {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.account-rail {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  position: sticky;
+  top: 148px;
+  max-height: calc(100vh - 172px);
+  overflow: auto;
+}
+
+.account-rail-label {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 4px 8px 8px;
+}
+
+.account-tab {
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink);
+  border-radius: 10px;
+  padding: 9px 10px;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  align-items: center;
+  text-align: left;
+  cursor: pointer;
+}
+
+.account-tab:hover {
+  background: #f4f7fa;
+}
+
+.account-tab.is-active {
+  background: var(--navy);
+  color: #fff;
+}
+
+.account-count {
+  min-width: 22px;
+  border-radius: 999px;
+  background: #e8eef5;
+  color: var(--navy);
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+  padding: 2px 7px;
+}
+
+.account-tab.is-active .account-count {
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+}
+
+.account-results-label {
+  margin-bottom: 10px;
+}
+
 .card-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -483,11 +564,29 @@ textarea {
     align-items: flex-start;
   }
 
+  .leads-workspace,
   .card-grid,
   .brief-grid,
   .followup-grid,
   .kpi-strip {
     grid-template-columns: 1fr;
+  }
+
+  .account-rail {
+    position: static;
+    max-height: none;
+    flex-direction: row;
+    overflow-x: auto;
+    padding: 10px;
+  }
+
+  .account-rail-label {
+    display: none;
+  }
+
+  .account-tab {
+    flex: 0 0 auto;
+    white-space: nowrap;
   }
 
   .brand h1,

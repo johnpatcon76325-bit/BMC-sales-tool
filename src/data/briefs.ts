@@ -2,6 +2,28 @@ import type { AccountBrief, ProductFit } from '../types'
 import { LEAD_POOL } from './leads'
 
 const BRIEF_LIBRARY: Record<string, AccountBrief> = {
+  'Bank of America': {
+    company: 'Bank of America',
+    productFocus: 'Control-M',
+    snapshot:
+      'Sample snapshot: Global bank with payments, cards, markets, and consumer platforms. Overnight posting, ACH, and risk batch still depend on z/OS, with a growing AWS analytics estate beside the mainframe.',
+    earningsNews: [
+      'Sample: Operations commentary highlighted payments reliability and overnight processing resilience.',
+      'Sample: Technology updates referenced hybrid cloud work that still consumes mainframe extracts before market open.',
+    ],
+    leadership: [
+      'Sample: Michael Brennan, VP IT Operations, owns cross-platform batch calendars.',
+      'Sample: Angela Ruiz, Director of Mainframe Operations, is sponsoring Db2 and IMS window stability.',
+      'Sample: Priyanka Shah, Director of Batch Automation, owns restart and SLA recovery on the ACH path.',
+      'Sample: Karen Holt, VP Infrastructure, is funding mainframe resilience ahead of the next exam cycle.',
+    ],
+    techStack: ['z/OS', 'Db2', 'IMS', 'Control-M', 'BMC AMI', 'AWS', 'ServiceNow'],
+    talkingPoints: [
+      'Ask Michael how many batch calendars still sit between payments, cards, and risk, and where the morning SLA slips.',
+      'Show Priyanka Control-M restart-from-failure on the ACH critical path, with audit history attached to the business service.',
+      'If Angela or Karen steer to Db2 utilities or exam evidence, bring BMC AMI Ops and recovery into the same conversation.',
+    ],
+  },
   'Lakeshore Financial Group': {
     company: 'Lakeshore Financial Group',
     productFocus: 'Control-M',

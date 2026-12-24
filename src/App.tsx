@@ -64,6 +64,7 @@ export default function App() {
         todayLeadIds: leads.map((lead) => lead.id),
         extraLeadIds: [],
         leadStatus,
+        accountFilter: 'All Accounts',
         activeTab: 'leads',
       }
     })
@@ -119,6 +120,8 @@ export default function App() {
             extraLeadIds={state.extraLeadIds}
             leadStatus={state.leadStatus}
             leadNotes={state.leadNotes}
+            accountFilter={state.accountFilter}
+            onAccountFilterChange={(account) => update({ accountFilter: account })}
             onGenerate={generateToday}
             onStatusChange={(leadId: string, status: LeadStatus) =>
               update((current) => ({

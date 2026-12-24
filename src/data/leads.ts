@@ -1,6 +1,56 @@
 import type { Lead } from '../types'
 
+export const FEATURED_ACCOUNT = 'Bank of America'
+
 export const LEAD_POOL: Lead[] = [
+  {
+    id: 'lead-boa-01',
+    contactName: 'Angela Ruiz',
+    title: 'Director of Mainframe Operations',
+    company: 'Bank of America',
+    industry: 'Banking',
+    productFit: 'BMC AMI',
+    buyingTrigger:
+      'Sample trigger: overnight Db2 utilities and IMS batch are stretching the mainframe window after a z/OS maintenance cycle. Angela wants AMI Ops coverage before quarter-end close.',
+    phone: '+1 (980) 555-0141',
+    email: 'angela.ruiz@bankofamerica.example',
+  },
+  {
+    id: 'lead-boa-02',
+    contactName: 'Michael Brennan',
+    title: 'VP IT Operations',
+    company: 'Bank of America',
+    industry: 'Banking',
+    productFit: 'Control-M',
+    buyingTrigger:
+      'Sample trigger: payments, cards, and risk jobs still run on separate batch calendars. Michael asked for one Control-M SLA view across the IT operations estate.',
+    phone: '+1 (980) 555-0168',
+    email: 'michael.brennan@bankofamerica.example',
+  },
+  {
+    id: 'lead-boa-03',
+    contactName: 'Priyanka Shah',
+    title: 'Director of Batch Automation',
+    company: 'Bank of America',
+    industry: 'Banking',
+    productFit: 'Control-M',
+    buyingTrigger:
+      'Sample trigger: a failed restart in the ACH chain delayed morning posting. Priyanka wants restart-from-failure and audit history on the critical path jobs.',
+    phone: '+1 (980) 555-0192',
+    email: 'priyanka.shah@bankofamerica.example',
+  },
+  {
+    id: 'lead-boa-04',
+    contactName: 'Karen Holt',
+    title: 'VP Infrastructure',
+    company: 'Bank of America',
+    industry: 'Banking',
+    productFit: 'BMC AMI',
+    buyingTrigger:
+      'Sample trigger: infrastructure is funding a mainframe resilience program. Karen wants BMC AMI recovery evidence and operator guidance before the next exam cycle.',
+    phone: '+1 (980) 555-0117',
+    email: 'karen.holt@bankofamerica.example',
+  },
   {
     id: 'lead-01',
     contactName: 'Priya Shah',
@@ -343,12 +393,18 @@ export const LEAD_BY_ID: Record<string, Lead> = Object.fromEntries(
   LEAD_POOL.map((lead) => [lead.id, lead]),
 )
 
+export function leadsForAccount(company: string): Lead[] {
+  return LEAD_POOL.filter((lead) => lead.company === company)
+}
+
 export function pickDailyLeads(generationIndex: number, count = 10): Lead[] {
-  const pool = LEAD_POOL
-  const start = (generationIndex * count) % pool.length
-  const picked: Lead[] = []
-  for (let i = 0; i < count; i += 1) {
-    picked.push(pool[(start + i) % pool.length])
+  const featured = leadsForAccount(FEATURED_ACCOUNT)
+  const rest = LEAD_POOL.filter((lead) => lead.company !== FEATURED_ACCOUNT)
+  const remaining = Math.max(0, count - featured.length)
+  const start = remaining === 0 ? 0 : (generationIndex * remaining) % rest.length
+  const picked: Lead[] = [...featured]
+  for (let i = 0; i < remaining; i += 1) {
+    picked.push(rest[(start + i) % rest.length])
   }
   return picked
 }

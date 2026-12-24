@@ -1,7 +1,7 @@
 import type { DemoState, LeadStatus } from '../types'
-import { pickDailyLeads } from '../data/leads'
+import { FEATURED_ACCOUNT, LEAD_BY_ID, pickDailyLeads } from '../data/leads'
 
-export const STORAGE_KEY = 'bmc-sales-tool-demo-v1'
+export const STORAGE_KEY = 'bmc-sales-tool-demo-v2'
 
 export function createInitialState(): DemoState {
   const today = pickDailyLeads(0)
@@ -28,6 +28,7 @@ export function createInitialState(): DemoState {
     renewalChecks: {},
     renewalNextActions: {},
     emailDrafts: {},
+    accountFilter: 'All Accounts',
   }
 }
 
@@ -37,9 +38,21 @@ export function loadState(): DemoState {
     const raw = localStorage.getItem(STORAGE_KEY)
     if (!raw) return fallback
     const parsed = JSON.parse(raw) as Partial<DemoState>
+    const storedIds =
+      parsed.todayLeadIds && parsed.todayLeadIds.length > 0
+        ? parsed.todayLeadIds
+        : fallback.todayLeadIds
+    const hasFeaturedAccount = storedIds.some(
+      (id) => LEAD_BY_ID[id]?.company === FEATURED_ACCOUNT,
+    )
+    const todayLeadIds = hasFeaturedAccount
+      ? storedIds
+      : pickDailyLeads(parsed.generationIndex ?? 0).map((lead) => lead.id)
+
     return {
       ...fallback,
       ...parsed,
+      todayLeadIds,
       leadStatus: { ...fallback.leadStatus, ...parsed.leadStatus },
       leadNotes: { ...fallback.leadNotes, ...parsed.leadNotes },
       briefNotes: { ...fallback.briefNotes, ...parsed.briefNotes },
@@ -51,13 +64,10 @@ export function loadState(): DemoState {
         ...parsed.renewalNextActions,
       },
       emailDrafts: { ...fallback.emailDrafts, ...parsed.emailDrafts },
-      todayLeadIds:
-        parsed.todayLeadIds && parsed.todayLeadIds.length > 0
-          ? parsed.todayLeadIds
-          : fallback.todayLeadIds,
       extraLeadIds: parsed.extraLeadIds ?? [],
       reviewedSignalIds: parsed.reviewedSignalIds ?? [],
       customRfpAnswers: parsed.customRfpAnswers ?? [],
+      accountFilter: parsed.accountFilter || fallback.accountFilter,
     }
   } catch {
     return fallback
