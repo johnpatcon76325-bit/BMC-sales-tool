@@ -8,6 +8,17 @@ export type TabId =
 
 export type ProductFit = 'Control-M' | 'BMC AMI'
 
+export type VerticalMarket =
+  | 'Banks'
+  | 'Airlines'
+  | 'Healthcare'
+  | 'Insurance'
+  | 'Telecom'
+  | 'Retail'
+  | 'Manufacturing & Energy'
+
+export type ThemeMode = 'light' | 'dark'
+
 export type LeadStatus = 'New' | 'Contacted' | 'Meeting Set' | 'Skipped'
 
 export type SignalType =
@@ -38,6 +49,7 @@ export interface Lead {
   title: string
   company: string
   industry: string
+  vertical: VerticalMarket
   productFit: ProductFit
   buyingTrigger: string
   phone: string
@@ -115,4 +127,6 @@ export interface DemoState {
   renewalChecks: Record<string, Partial<Record<ChecklistKey, boolean>>>
   renewalNextActions: Record<string, string>
   emailDrafts: Record<string, string>
+  accountFilter: string
+  verticalFilter: string
 }

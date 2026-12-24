@@ -10,7 +10,12 @@ import { LEAD_BY_ID, pickDailyLeads } from './data/leads'
 import { SAMPLE_DISCOVERY_NOTES } from './data/briefs'
 import { generateFollowUpPack } from './lib/followup'
 import { buildOutreachDraft } from './lib/helpers'
-import { loadState, saveState } from './lib/storage'
+import {
+  applyTheme,
+  loadState,
+  resolveInitialTheme,
+  saveState,
+} from './lib/storage'
 import type {
   AccountBrief,
   ChecklistKey,
@@ -19,6 +24,7 @@ import type {
   LeadStatus,
   RfpAnswer,
   TabId,
+  ThemeMode,
 } from './types'
 import './index.css'
 
@@ -34,10 +40,15 @@ const TABS: Array<{ id: TabId; label: string }> = [
 export default function App() {
   const [state, setState] = useState<DemoState>(() => loadState())
   const [emailLead, setEmailLead] = useState<Lead | null>(null)
+  const [theme, setTheme] = useState<ThemeMode>(() => resolveInitialTheme())
 
   useEffect(() => {
     saveState(state)
   }, [state])
+
+  useEffect(() => {
+    applyTheme(theme)
+  }, [theme])
 
   const emailDraft = useMemo(() => {
     if (!emailLead) return ''
@@ -64,6 +75,8 @@ export default function App() {
         todayLeadIds: leads.map((lead) => lead.id),
         extraLeadIds: [],
         leadStatus,
+        accountFilter: 'All Accounts',
+        verticalFilter: 'All Verticals',
         activeTab: 'leads',
       }
     })
@@ -96,7 +109,25 @@ export default function App() {
               <h1>BMC Sales Tool</h1>
             </div>
           </div>
-          <span className="demo-badge">Interactive Demo · Sample Data</span>
+          <div className="header-actions">
+            <span className="demo-badge">Interactive Demo · Sample Data</span>
+            <div className="theme-toggle" role="group" aria-label="Color theme">
+              <button
+                type="button"
+                className={theme === 'light' ? 'theme-btn is-active' : 'theme-btn'}
+                onClick={() => setTheme('light')}
+              >
+                Light
+              </button>
+              <button
+                type="button"
+                className={theme === 'dark' ? 'theme-btn is-active' : 'theme-btn'}
+                onClick={() => setTheme('dark')}
+              >
+                Dark
+              </button>
+            </div>
+          </div>
         </div>
         <nav className="tabs" aria-label="Primary">
           {TABS.map((tab) => (
@@ -119,6 +150,12 @@ export default function App() {
             extraLeadIds={state.extraLeadIds}
             leadStatus={state.leadStatus}
             leadNotes={state.leadNotes}
+            accountFilter={state.accountFilter}
+            verticalFilter={state.verticalFilter}
+            onAccountFilterChange={(account) => update({ accountFilter: account })}
+            onVerticalFilterChange={(vertical) =>
+              update({ verticalFilter: vertical, accountFilter: 'All Accounts' })
+            }
             onGenerate={generateToday}
             onStatusChange={(leadId: string, status: LeadStatus) =>
               update((current) => ({

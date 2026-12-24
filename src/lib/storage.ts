@@ -1,7 +1,8 @@
-import type { DemoState, LeadStatus } from '../types'
+import type { DemoState, LeadStatus, ThemeMode } from '../types'
 import { pickDailyLeads } from '../data/leads'
 
-export const STORAGE_KEY = 'bmc-sales-tool-demo-v1'
+export const STORAGE_KEY = 'bmc-sales-tool-demo-v3'
+export const THEME_KEY = 'bmc-sales-tool-theme'
 
 export function createInitialState(): DemoState {
   const today = pickDailyLeads(0)
@@ -18,7 +19,7 @@ export function createInitialState(): DemoState {
     leadStatus,
     leadNotes: {},
     briefNotes: {},
-    selectedBriefCompany: 'Lakeshore Financial Group',
+    selectedBriefCompany: 'Bank of America',
     customBriefs: {},
     reviewedSignalIds: [],
     followUpNotes: '',
@@ -28,6 +29,8 @@ export function createInitialState(): DemoState {
     renewalChecks: {},
     renewalNextActions: {},
     emailDrafts: {},
+    accountFilter: 'All Accounts',
+    verticalFilter: 'All Verticals',
   }
 }
 
@@ -58,6 +61,8 @@ export function loadState(): DemoState {
       extraLeadIds: parsed.extraLeadIds ?? [],
       reviewedSignalIds: parsed.reviewedSignalIds ?? [],
       customRfpAnswers: parsed.customRfpAnswers ?? [],
+      accountFilter: parsed.accountFilter || fallback.accountFilter,
+      verticalFilter: parsed.verticalFilter || fallback.verticalFilter,
     }
   } catch {
     return fallback
@@ -66,4 +71,21 @@ export function loadState(): DemoState {
 
 export function saveState(state: DemoState): void {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state))
+}
+
+export function readStoredTheme(): ThemeMode | null {
+  const saved = localStorage.getItem(THEME_KEY)
+  return saved === 'light' || saved === 'dark' ? saved : null
+}
+
+export function resolveInitialTheme(): ThemeMode {
+  const saved = readStoredTheme()
+  if (saved) return saved
+  if (window.matchMedia('(prefers-color-scheme: dark)').matches) return 'dark'
+  return 'light'
+}
+
+export function applyTheme(theme: ThemeMode): void {
+  document.documentElement.setAttribute('data-theme', theme)
+  localStorage.setItem(THEME_KEY, theme)
 }

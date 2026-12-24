@@ -9,6 +9,20 @@
       content="BMC Sales Tool interactive demo for Control-M and BMC AMI sellers. Sample data only."
     />
     <title>BMC Sales Tool</title>
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('bmc-sales-tool-theme');
+          var theme =
+            saved === 'light' || saved === 'dark'
+              ? saved
+              : window.matchMedia('(prefers-color-scheme: dark)').matches
+                ? 'dark'
+                : 'light';
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>
